@@ -48,6 +48,10 @@ public class ProfileUploadBase implements AssignmentEndpoint {
     File uploadDirectory = cleanupAndCreateDirectoryForUser(username);
 
     try {
+      if (fullName.contains("..") || new File(fullName).isAbsolute()) {
+      return failed(this).feedback("path-traversal-profile-invalid-filename")
+               .build();
+      }
       var uploadedFile = new File(uploadDirectory, fullName);
       uploadedFile.createNewFile();
       FileCopyUtils.copy(file.getBytes(), uploadedFile);
